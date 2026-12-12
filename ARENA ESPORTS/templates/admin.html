@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARENA ESPORTS | Admin Panel</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#090a12;color:#fff;font-family:Arial,sans-serif;padding:25px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;flex-wrap:wrap;gap:15px}
+.logo{font-size:25px;font-weight:bold}.logo span{color:#a855f7}
+a{color:#c084fc;text-decoration:none}
+h1{margin-bottom:8px;font-size:30px}.subtitle{color:#999;margin-bottom:25px}
+.game-switch{display:flex;gap:12px;margin-bottom:25px}
+.game-switch button{flex:1;padding:15px;background:#191a29;color:white;border:1px solid #34344a;border-radius:8px;cursor:pointer;font-weight:bold}
+.game-switch button.active{background:#792bd1;border-color:#a855f7}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:25px}
+.stat-card,.panel{background:#131421;border:1px solid #292a3c;border-radius:12px;padding:22px}
+.stat-card p{color:#aaa;font-size:13px}.stat-card h2{color:#c084fc;margin-top:10px;font-size:30px}
+.panel{margin-bottom:22px}.panel h2{margin-bottom:20px;font-size:20px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+input,select{width:100%;padding:13px;background:#090a12;color:white;border:1px solid #38394c;border-radius:6px;outline:none}
+input:focus,select:focus{border-color:#a855f7}
+label{display:block;font-size:12px;color:#aaa;margin-bottom:7px}
+.field{margin-bottom:12px}
+.action-btn,.small-btn{padding:12px 18px;background:#9333ea;border:0;border-radius:6px;color:white;cursor:pointer;font-weight:bold;margin:5px 4px 0 0}
+.action-btn:hover,.small-btn:hover{background:#a855f7}
+.danger{background:#b42335}.danger:hover{background:#dc3545}
+.secondary{background:#34344a}.secondary:hover{background:#4b4b65}
+.message{margin-top:15px;font-size:13px;color:#4ade80;min-height:16px}.error{color:#fb7185}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:13px;border-bottom:1px solid #292a3c;text-align:left;font-size:13px}
+th{color:#c084fc;background:#1b1c2c}
+.empty{text-align:center;color:#999;padding:22px}
+.note{color:#aaa;font-size:12px;line-height:1.6;margin-top:10px}
+.danger-panel{border-color:#71313b}
+@media(max-width:650px){body{padding:15px}.form-grid,.stats{grid-template-columns:1fr}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">ARENA<span>ESPORTS</span></div>
+ <a href="/">← BACK TO HOME</a>
+</header>
+<h1>ADMIN CONTROL PANEL</h1>
+<p class="subtitle">Manage teams, matches, scores and tournament standings.</p>
+
+<div class="game-switch">
+ <button id="bgmiBtn" class="active" onclick="switchGame('BGMI')">BGMI</button>
+ <button id="ffBtn" onclick="switchGame('FREE FIRE')">FREE FIRE</button>
+</div>
+
+<div class="stats">
+ <div class="stat-card"><p>REGISTERED TEAMS</p><h2 id="teamCount">0 / 16</h2></div>
+ <div class="stat-card"><p>ACTIVE MATCHES</p><h2 id="matchCount">0 / 6</h2></div>
+ <div class="stat-card"><p>GAME SELECTED</p><h2 id="gameName">BGMI</h2></div>
+</div>
+
+<div class="panel">
+ <h2>01. REGISTER NEW TEAM</h2>
+ <div class="form-grid">
+  <div class="field"><label>TEAM NAME</label><input id="teamName" placeholder="Enter team name"></div>
+  <div class="field"><label>REGISTERED NAME</label><input id="registeredName" placeholder="Enter registered name"></div>
+  <div class="field"><label>IGL IN-GAME NAME</label><input id="iglName" placeholder="Enter IGL name"></div>
+ </div>
+ <button class="action-btn" onclick="addTeam()">+ REGISTER TEAM</button>
+ <p class="message" id="teamMessage"></p>
+</div>
+
+<div class="panel">
+ <h2>02. CREATE MATCH</h2>
+ <div class="form-grid">
+  <div class="field"><label>MATCH NUMBER</label><select id="matchNo"></select></div>
+  <div class="field"><label>SELECT MAP</label><select id="mapName"></select></div>
+ </div>
+ <button class="action-btn" onclick="addMatch()">+ ADD MATCH</button>
+ <p class="message" id="matchMessage"></p>
+</div>
+
+<div class="panel">
+ <h2>03. ENTER / EDIT MATCH SCORES</h2>
+ <div class="form-grid">
+  <div class="field"><label>SELECT MATCH</label><select id="scoreMatch"></select></div>
+  <div class="field"><label>SELECT TEAM</label><select id="scoreTeam"></select></div>
+  <div class="field"><label>KILL POINTS</label><input type="number" id="killPoints" min="0" step="1" value="0"></div>
+  <div class="field"><label>POSITION POINTS</label><input type="number" id="positionPoints" min="0" step="1" value="0"></div>
+ </div>
+ <button class="action-btn" onclick="saveScore()">SAVE / UPDATE SCORE</button>
+ <p class="message" id="scoreMessage"></p>
+ <p class="note">Saving a score again for the same team and match updates the existing score instead of creating a duplicate.</p>
+</div>
+
+<div class="panel">
+ <h2>04. REGISTERED TEAMS – EDIT / DELETE</h2>
+ <div class="table-wrap"><table>
+  <thead><tr><th>TEAM</th><th>REGISTERED NAME</th><th>IGL</th><th>ACTIONS</th></tr></thead>
+  <tbody id="teamTable"></tbody>
+ </table></div>
+</div>
+
+<div class="panel">
+ <h2>05. CREATED MATCHES – DELETE</h2>
+ <div class="table-wrap"><table>
+  <thead><tr><th>MATCH</th><th>MAP</th><th>ACTIONS</th></tr></thead>
+  <tbody id="matchTable"></tbody>
+ </table></div>
+</div>
+
+<div class="panel danger-panel">
+ <h2>06. TOURNAMENT RESET</h2>
+ <p class="note">This removes all match scores for the currently selected game. Registered teams and created matches will remain.</p>
+ <button class="action-btn danger" onclick="resetTournament()">RESET ALL SCORES FOR THIS GAME</button>
+ <p class="message" id="resetMessage"></p>
+</div>
+
+<div class="panel">
+ <h2>07. LEADERBOARD</h2>
+ <a href="/leaderboard">OPEN TOURNAMENT LEADERBOARD →</a>
+</div>
+
+<script>
+let currentGame='BGMI';
+let currentData={teams:[],matches:[],scores:[]};
+
+async function api(url,options={}){
+ const response=await fetch(url,options);
+ const data=await response.json();
+ if(!response.ok) throw new Error(data.error||'Something went wrong.');
+ return data;
+}
+function msg(id,text,error=false){
+ const el=document.getElementById(id);
+ el.textContent=text;
+ el.className=error?'message error':'message';
+}
+function option(select,value,label){select.add(new Option(label,value));}
+
+async function switchGame(game){
+ currentGame=game;
+ document.getElementById('bgmiBtn').classList.toggle('active',game==='BGMI');
+ document.getElementById('ffBtn').classList.toggle('active',game==='FREE FIRE');
+ document.getElementById('gameName').textContent=game;
+ await loadData();
+}
+
+async function loadData(){
+ try{
+  const data=await api('/api/data/'+encodeURIComponent(currentGame));
+  currentData=data;
+  document.getElementById('teamCount').textContent=data.teams.length+' / '+data.team_limit;
+  document.getElementById('matchCount').textContent=data.matches.length+' / 6';
+
+  const map=document.getElementById('mapName');
+  map.innerHTML='';
+  data.maps.forEach(m=>option(map,m,m));
+
+  const matchNo=document.getElementById('matchNo');
+  matchNo.innerHTML='';
+  for(let n=1;n<=6;n++){
+   if(!data.matches.some(m=>m.match_no===n)) option(matchNo,n,'Match '+n);
+  }
+  if(!matchNo.options.length) option(matchNo,'','All 6 matches created');
+
+  const teamSelect=document.getElementById('scoreTeam');
+  teamSelect.innerHTML='';
+  data.teams.forEach(t=>option(teamSelect,t.id,t.team_name));
+  if(!data.teams.length) option(teamSelect,'','Register a team first');
+
+  const matchSelect=document.getElementById('scoreMatch');
+  matchSelect.innerHTML='';
+  data.matches.forEach(m=>option(matchSelect,m.match_no,'Match '+m.match_no+' – '+m.map_name));
+  if(!data.matches.length) option(matchSelect,'','Create a match first');
+
+  renderTeams(data.teams);
+  renderMatches(data.matches);
+ }catch(e){alert(e.message);}
+}
+
+function renderTeams(teams){
+ const body=document.getElementById('teamTable');
+ body.innerHTML='';
+ if(!teams.length){body.innerHTML='<tr><td colspan="4" class="empty">No teams registered.</td></tr>';return;}
+ teams.forEach(t=>{
+  const tr=document.createElement('tr');
+  [t.team_name,t.registered_name,t.igl_name].forEach(v=>{
+   const td=document.createElement('td');td.textContent=v;tr.appendChild(td);
+  });
+  const actions=document.createElement('td');
+  const edit=document.createElement('button');
+  edit.className='small-btn secondary';edit.textContent='EDIT';
+  edit.onclick=()=>editTeam(t);
+  const del=document.createElement('button');
+  del.className='small-btn danger';del.textContent='DELETE';
+  del.onclick=()=>deleteTeam(t);
+  actions.append(edit,del);tr.appendChild(actions);body.appendChild(tr);
+ });
+}
+
+function renderMatches(matches){
+ const body=document.getElementById('matchTable');
+ body.innerHTML='';
+ if(!matches.length){body.innerHTML='<tr><td colspan="3" class="empty">No matches created.</td></tr>';return;}
+ matches.forEach(m=>{
+  const tr=document.createElement('tr');
+  const a=document.createElement('td');a.textContent='Match '+m.match_no;
+  const b=document.createElement('td');b.textContent=m.map_name;
+  const c=document.createElement('td');
+  const del=document.createElement('button');
+  del.className='small-btn danger';del.textContent='DELETE MATCH';
+  del.onclick=()=>deleteMatch(m);
+  c.appendChild(del);tr.append(a,b,c);body.appendChild(tr);
+ });
+}
+
+async function addTeam(){
+ const payload={
+  game:currentGame,
+  team_name:document.getElementById('teamName').value.trim(),
+  registered_name:document.getElementById('registeredName').value.trim(),
+  igl_name:document.getElementById('iglName').value.trim()
+ };
+ try{
+  const r=await api('/api/teams',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  msg('teamMessage',r.message);
+  ['teamName','registeredName','iglName'].forEach(id=>document.getElementById(id).value='');
+  await loadData();
+ }catch(e){msg('teamMessage',e.message,true);}
+}
+
+async function editTeam(team){
+ const name=prompt('Edit team name:',team.team_name);
+ if(name===null)return;
+ const registered=prompt('Edit registered name:',team.registered_name);
+ if(registered===null)return;
+ const igl=prompt('Edit IGL in-game name:',team.igl_name);
+ if(igl===null)return;
+ try{
+  const r=await api('/api/teams/'+team.id,{
+   method:'PUT',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({team_name:name,registered_name:registered,igl_name:igl})
+  });
+  alert(r.message);await loadData();
+ }catch(e){alert(e.message);}
+}
+
+async function deleteTeam(team){
+ if(!confirm('Delete '+team.team_name+' and all its saved scores? This cannot be undone.'))return;
+ try{
+  const r=await api('/api/teams/'+team.id,{method:'DELETE'});
+  alert(r.message);await loadData();
+ }catch(e){alert(e.message);}
+}
+
+async function addMatch(){
+ const match=document.getElementById('matchNo').value;
+ if(!match){msg('matchMessage','All six matches have already been created.',true);return;}
+ try{
+  const r=await api('/api/matches',{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({game:currentGame,match_no:match,map_name:document.getElementById('mapName').value})
+  });
+  msg('matchMessage',r.message);await loadData();
+ }catch(e){msg('matchMessage',e.message,true);}
+}
+
+async function deleteMatch(match){
+ if(!confirm('Delete Match '+match.match_no+' and all scores recorded for it?'))return;
+ try{
+  const r=await api('/api/matches/'+encodeURIComponent(currentGame)+'/'+match.match_no,{method:'DELETE'});
+  alert(r.message);await loadData();
+ }catch(e){alert(e.message);}
+}
+
+async function saveScore(){
+ const teamId=document.getElementById('scoreTeam').value;
+ const matchNo=document.getElementById('scoreMatch').value;
+ const kills=document.getElementById('killPoints').value;
+ const position=document.getElementById('positionPoints').value;
+ if(!teamId||!matchNo){msg('scoreMessage','Register a team and create a match first.',true);return;}
+ if(kills.trim()===''||position.trim()===''||
+    !Number.isInteger(Number(kills))||!Number.isInteger(Number(position))||
+    Number(kills)<0||Number(position)<0){
+  msg('scoreMessage','Enter valid non-negative whole-number points.',true);return;
+ }
+ try{
+  const r=await api('/api/scores',{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({game:currentGame,team_id:teamId,match_no:matchNo,kill_points:kills,position_points:position})
+  });
+  msg('scoreMessage',r.message);
+ }catch(e){msg('scoreMessage',e.message,true);}
+}
+
+async function resetTournament(){
+ const confirmed=confirm('WARNING: This permanently deletes every score for '+currentGame+'. Teams and matches will remain. Continue?');
+ if(!confirmed)return;
+ const second=prompt('Type RESET to confirm:');
+ if(second!=='RESET'){msg('resetMessage','Reset cancelled. Confirmation text did not match.',true);return;}
+ try{
+  const r=await api('/api/reset/'+encodeURIComponent(currentGame),{method:'POST'});
+  msg('resetMessage',r.message);
+ }catch(e){msg('resetMessage',e.message,true);}
+}
+
+loadData();
+</script>
+
+<footer class="custom-footer">
+    <p class="footer-heading">Developed &amp; Managed by</p>
+    <h2>PARTH GODAGE</h2>
+    <p class="footer-event">FOR EUFORIA 2027</p>
+</footer>
+
+</body>
+</html>

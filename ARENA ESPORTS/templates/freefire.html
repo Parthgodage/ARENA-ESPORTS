@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FREE FIRE | ARENA ESPORTS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            background: #100c0a;
+        }
+
+        .logo span {
+            color: #ff7025;
+        }
+
+        .freefire-title {
+            color: #ff7025;
+        }
+
+        .freefire-card {
+            background: linear-gradient(135deg, #382016, #17100e);
+            border: 1px solid #65351f;
+        }
+
+        .freefire-card:hover {
+            border-color: #ff7025;
+            box-shadow: 0 10px 35px #ff702533;
+        }
+
+        .freefire-button {
+            display: inline-block;
+            background: #ff7025;
+            color: #100c0a;
+            padding: 13px 24px;
+            border-radius: 5px;
+            font-weight: bold;
+            text-decoration: none;
+            margin-top: 25px;
+        }
+    </style>
+
+    <footer class="custom-footer">
+    <p class="footer-heading">Developed &amp; Managed by</p>
+    <h2>PARTH GODAGE</h2>
+    <p class="footer-event">FOR EUFORIA 2027</p>
+</footer>
+
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">ARENA<span>ESPORTS</span></div>
+    <a href="/" style="color:white;text-decoration:none;">← HOME</a>
+</nav>
+
+<section class="hero">
+    <div class="hero-content">
+
+        <p class="subtitle" style="color:#ff7025;">
+            GARENA FREE FIRE BATTLE ARENA
+        </p>
+
+        <h1>FREE <span class="freefire-title">FIRE</span></h1>
+
+        <p class="description">
+            12 TEAMS | 6 MATCHES | ONE CHAMPION
+        </p>
+
+        <div class="game-container">
+
+            <div class="game-card freefire-card">
+                <h2 class="freefire-title">12</h2>
+                <p>REGISTERED TEAMS</p>
+            </div>
+
+            <div class="game-card freefire-card">
+                <h2 class="freefire-title">06</h2>
+                <p>TOTAL MATCHES</p>
+            </div>
+
+        </div>
+
+        <h2 class="choose-title">AVAILABLE MAP</h2>
+
+        <div class="game-container">
+            <div class="game-card freefire-card">
+                <h2 class="freefire-title">BERMUDA</h2>
+                <p>FREE FIRE BATTLE MAP</p>
+            </div>
+        </div>
+
+        <div style="margin-top:35px;">
+
+            <a href="/admin" class="freefire-button">
+                OPEN ADMIN PANEL →
+            </a>
+
+            <br>
+
+            <a href="/leaderboard" class="leaderboard-link">
+                VIEW LEADERBOARD →
+            </a>
+
+        </div>
+
+    </div>
+</section>
+
+<footer>
+    © 2026 ARENA ESPORTS | FREE FIRE TOURNAMENT
+</footer>
+
+</body>
+</html>

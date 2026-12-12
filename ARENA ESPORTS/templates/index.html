@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARENA ESPORTS | Tournament Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">ARENA<span>ESPORTS</span></div>
+        <div class="nav-tag">TOURNAMENT MANAGEMENT</div>
+    </nav>
+
+    <main class="hero">
+        <div class="hero-content">
+            <p class="subtitle">YOUR TOURNAMENT. YOUR ARENA.</p>
+            <h1>DOMINATE THE<br><span>BATTLEFIELD.</span></h1>
+            <p class="description">
+                Manage your esports tournament, track kills,
+                calculate points and monitor live team rankings.
+            </p>
+
+            <h2 class="choose-title">SELECT YOUR GAME</h2>
+
+            <div class="game-container">
+
+                <a href="/bgmi" class="game-card bgmi-card">
+                    <div class="game-number">01 / BATTLE ROYALE</div>
+                    <h2>BGMI</h2>
+                    <p>16 TEAMS</p>
+                    <span class="game-button">ENTER BGMI ARENA →</span>
+                </a>
+
+                <a href="/freefire" class="game-card freefire-card">
+                    <div class="game-number">02 / BATTLE ROYALE</div>
+                    <h2>FREE FIRE</h2>
+                    <p>12 TEAMS</p>
+                    <span class="game-button">ENTER FREE FIRE ARENA →</span>
+                </a>
+
+            </div>
+
+            <a href="/leaderboard" class="leaderboard-link">
+                VIEW TOURNAMENT LEADERBOARD →
+            </a>
+        </div>
+    </main>
+
+   <footer class="custom-footer">
+    <p class="footer-heading">Developed &amp; Managed by</p>
+    <h2>PARTH GODAGE</h2>
+    <p class="footer-event">FOR EUFORIA 2027</p>
+</footer>
+
+
+</body>
+</html>

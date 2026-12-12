@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARENA ESPORTS | Live Leaderboard</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#090a12;--panel:#131421;--panel2:#1b1c2c;--line:#2b2c40;--purple:#a855f7;--text:#f7f7fb;--muted:#a5a6b8;--green:#4ade80;--gold:#facc15}
+body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+header{height:76px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#10111b;gap:15px}
+.logo{font-size:25px;font-weight:900;letter-spacing:1px}.logo span{color:var(--purple)}
+header a{color:#c084fc;text-decoration:none;font-size:13px;font-weight:bold}
+main{width:min(1200px,92%);margin:32px auto 70px}
+.eyebrow{color:var(--purple);letter-spacing:4px;font-size:11px;font-weight:bold;margin-bottom:10px}
+h1{font-size:clamp(27px,5vw,42px);margin-bottom:8px}
+.subtitle{color:var(--muted);margin-bottom:25px}
+.game-switch{display:flex;gap:12px;margin-bottom:20px}
+.game-switch button,.match-tabs button{border:1px solid var(--line);background:#191a29;color:white;padding:14px 18px;border-radius:9px;font-weight:bold;cursor:pointer;transition:.2s}
+.game-switch button{flex:1}
+.game-switch button.active,.match-tabs button.active{background:#792bd1;border-color:var(--purple)}
+.status-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 20px;color:var(--muted);font-size:12px}
+.live{color:var(--green);font-weight:bold;letter-spacing:1px}.live:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:8px;box-shadow:0 0 10px var(--green)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:19px}
+.stat p{font-size:11px;color:var(--muted);letter-spacing:1px}.stat strong{display:block;color:#c084fc;font-size:28px;margin-top:8px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:22px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:17px}
+.panel h2{font-size:19px}.panel-head small{color:var(--muted)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{background:var(--panel2);color:#c084fc;text-align:left;font-size:12px;letter-spacing:.5px;padding:15px 13px}
+td{padding:15px 13px;border-bottom:1px solid var(--line);font-size:13px}
+tbody tr:hover{background:#1a1b2b}
+.rank{font-weight:bold;color:#c084fc}.rank.first{color:var(--gold)}.points{color:var(--green);font-weight:bold}
+.team{font-weight:bold}.sub{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.match-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 18px}
+.match-tabs button{padding:10px 15px;font-size:12px}
+.match-meta{color:var(--muted);font-size:12px;margin-bottom:14px}
+.empty{text-align:center;color:var(--muted);padding:28px}
+.footer{text-align:center;color:#777;font-size:11px;margin-top:25px}
+@media(max-width:760px){main{width:94%;margin-top:22px}.stats{grid-template-columns:repeat(2,1fr)}header{padding:0 3%}.logo{font-size:20px}.panel{padding:15px}}
+@media(max-width:420px){.stats{grid-template-columns:1fr 1fr}.stat{padding:14px}.stat strong{font-size:23px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">ARENA<span>ESPORTS</span></div>
+ <a href="/admin">← ADMIN PANEL</a>
+</header>
+<main>
+ <div class="eyebrow">THE BATTLE FOR THE CHAMPIONSHIP</div>
+ <h1>TOURNAMENT <span style="color:#a855f7">STANDINGS</span></h1>
+ <p class="subtitle">Live rankings, match results and team performance.</p>
+
+ <div class="game-switch">
+  <button id="bgmiBtn" class="active" onclick="switchGame('BGMI')">BGMI ARENA</button>
+  <button id="ffBtn" onclick="switchGame('FREE FIRE')">FREE FIRE ARENA</button>
+ </div>
+
+ <div class="status-row">
+  <span class="live">LIVE LEADERBOARD</span>
+  <span id="updatedAt">Connecting to tournament data...</span>
+ </div>
+
+ <section class="stats">
+  <div class="stat"><p>REGISTERED TEAMS</p><strong id="teamCount">0</strong></div>
+  <div class="stat"><p>COMPLETED MATCHES</p><strong id="matchCount">0 / 6</strong></div>
+  <div class="stat"><p>TOP TEAM</p><strong id="topTeam" style="font-size:19px">—</strong></div>
+  <div class="stat"><p>TOP TEAM POINTS</p><strong id="topPoints">0</strong></div>
+ </section>
+
+ <section class="panel">
+  <div class="panel-head">
+   <h2>OVERALL LEADERBOARD</h2>
+   <small>Auto refresh: every 5 seconds</small>
+  </div>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>RANK</th><th>TEAM NAME</th><th>REGISTERED NAME</th><th>IGL</th><th>TOTAL KILLS</th><th>POSITION POINTS</th><th>TOTAL POINTS</th></tr></thead>
+    <tbody id="overallBody"><tr><td colspan="7" class="empty">Loading leaderboard...</td></tr></tbody>
+   </table>
+  </div>
+ </section>
+
+ <section class="panel">
+  <div class="panel-head">
+   <h2>MATCH-WISE SCORECARD</h2>
+   <small id="matchCountLabel">Select a match to view scores</small>
+  </div>
+  <div class="match-tabs" id="matchTabs"></div>
+  <div class="match-meta" id="matchMeta">No match selected.</div>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>RANK</th><th>TEAM NAME</th><th>IGL</th><th>KILL POINTS</th><th>POSITION POINTS</th><th>MATCH TOTAL</th></tr></thead>
+    <tbody id="matchBody"><tr><td colspan="6" class="empty">Waiting for match data...</td></tr></tbody>
+   </table>
+  </div>
+ </section>
+ <div class="footer">ARENA ESPORTS • TOURNAMENT MANAGEMENT SYSTEM</div>
+</main>
+<script>
+let currentGame='BGMI';
+let selectedMatch=null;
+let refreshTimer=null;
+
+async function getJSON(url){
+ const response=await fetch(url,{cache:'no-store'});
+ const data=await response.json();
+ if(!response.ok)throw new Error(data.error||'Unable to load tournament data.');
+ return data;
+}
+function safeText(value){
+ return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function switchGame(game){
+ currentGame=game;
+ selectedMatch=null;
+ document.getElementById('bgmiBtn').classList.toggle('active',game==='BGMI');
+ document.getElementById('ffBtn').classList.toggle('active',game==='FREE FIRE');
+ loadLeaderboard();
+}
+function rankClass(rank){return rank===1?'rank first':'rank';}
+
+function renderOverall(rows){
+ const body=document.getElementById('overallBody');
+ if(!rows.length){
+  body.innerHTML='<tr><td colspan="7" class="empty">No teams registered for this game yet.</td></tr>';
+  document.getElementById('topTeam').textContent='—';
+  document.getElementById('topPoints').textContent='0';
+  return;
+ }
+ body.innerHTML=rows.map(row=>`
+  <tr>
+   <td class="${rankClass(row.rank)}">#${row.rank}</td>
+   <td class="team">${safeText(row.team_name)}</td>
+   <td>${safeText(row.registered_name)}</td>
+   <td>${safeText(row.igl_name)}</td>
+   <td>${row.kill_points}</td>
+   <td>${row.position_points}</td>
+   <td class="points">${row.total_points}</td>
+  </tr>`).join('');
+ document.getElementById('topTeam').textContent=rows[0].team_name;
+ document.getElementById('topPoints').textContent=rows[0].total_points;
+}
+
+function renderMatchTabs(matches){
+ const tabs=document.getElementById('matchTabs');
+ if(!matches.length){
+  tabs.innerHTML='<span class="match-meta">No matches have been created yet.</span>';
+  selectedMatch=null;
+  return;
+ }
+ if(!matches.some(m=>m.match_no===selectedMatch))selectedMatch=matches[0].match_no;
+ tabs.innerHTML=matches.map(m=>`
+  <button class="${m.match_no===selectedMatch?'active':''}" onclick="selectMatch(${m.match_no})">
+   MATCH ${m.match_no}
+  </button>`).join('');
+}
+function selectMatch(matchNo){
+ selectedMatch=matchNo;
+ loadLeaderboard();
+}
+
+function renderMatchScorecard(data){
+ const body=document.getElementById('matchBody');
+ const match=data.matches.find(m=>m.match_no===selectedMatch);
+ if(!match){
+  body.innerHTML='<tr><td colspan="6" class="empty">Select an available match.</td></tr>';
+  document.getElementById('matchMeta').textContent='No match selected.';
+  return;
+ }
+ document.getElementById('matchMeta').textContent='MATCH '+match.match_no+'  •  MAP: '+match.map_name;
+ const scores=data.scores.filter(s=>s.match_no===selectedMatch);
+ const rows=data.teams.map(team=>{
+  const score=scores.find(s=>s.team_id===team.id)||{};
+  const kills=Number(score.kill_points||0);
+  const position=Number(score.position_points||0);
+  return {team_name:team.team_name,igl_name:team.igl_name,kills,position,total:kills+position};
+ }).sort((a,b)=>b.total-a.total||b.kills-a.kills||a.team_name.localeCompare(b.team_name));
+ if(!rows.length){
+  body.innerHTML='<tr><td colspan="6" class="empty">No teams registered yet.</td></tr>';
+  return;
+ }
+ body.innerHTML=rows.map((row,index)=>`
+  <tr>
+   <td class="${rankClass(index+1)}">#${index+1}</td>
+   <td class="team">${safeText(row.team_name)}</td>
+   <td>${safeText(row.igl_name)}</td>
+   <td>${row.kills}</td>
+   <td>${row.position}</td>
+   <td class="points">${row.total}</td>
+  </tr>`).join('');
+}
+
+async function loadLeaderboard(){
+ try{
+  const [overall,data]=await Promise.all([
+   getJSON('/api/leaderboard/'+encodeURIComponent(currentGame)),
+   getJSON('/api/data/'+encodeURIComponent(currentGame))
+  ]);
+  document.getElementById('teamCount').textContent=data.teams.length+' / '+data.team_limit;
+  document.getElementById('matchCount').textContent=data.matches.length+' / 6';
+  document.getElementById('matchCountLabel').textContent=data.matches.length+' match(es) created';
+  renderOverall(overall);
+  renderMatchTabs(data.matches);
+  renderMatchScorecard(data);
+  document.getElementById('updatedAt').textContent='Last updated: '+new Date().toLocaleTimeString();
+ }catch(error){
+  document.getElementById('updatedAt').textContent='Update failed: '+error.message;
+ }
+}
+function startAutoRefresh(){
+ if(refreshTimer)clearInterval(refreshTimer);
+ refreshTimer=setInterval(loadLeaderboard,5000);
+}
+loadLeaderboard();
+startAutoRefresh();
+</script>
+
+<footer class="custom-footer">
+    <p class="footer-heading">Developed &amp; Managed by</p>
+    <h2>PARTH GODAGE</h2>
+    <p class="footer-event">FOR EUFORIA 2027</p>
+</footer>
+
+</body>
+</html>
